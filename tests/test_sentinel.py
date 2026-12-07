@@ -154,5 +154,15 @@ class TestPaymentSentinel(unittest.TestCase):
         self.assertTrue(any(a.code == "FX-HIGH-VALUE" for a in result.anomalies))
 
 
+    def test_duplicate_end_to_end_id_blocks_replay(self) -> None:
+        xml = (EXAMPLES_DIR / "sample_pacs008_clean.xml").read_text(encoding="utf-8")
+        first = parse_pacs008(xml)
+        replay = parse_pacs008(xml)
+        engine = PaymentSentinelEngine()
+        res = engine.evaluate(replay, recent_history=[first])
+        self.assertEqual(res.decision, "BLOCK")
+        self.assertTrue(any(a.code == "WIRE-REPLAY-001" for a in res.anomalies))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,6 +7,7 @@ from payment_sentinel.audit import AuditEntry, AuditLedger
 from payment_sentinel.detectors import (
     AnomalyAlert,
     detect_cross_border_high_value_fx,
+    detect_duplicate_end_to_end_id,
     detect_off_hours_high_value,
     detect_round_dollar_high_value,
     detect_structuring,
@@ -80,6 +81,7 @@ class PaymentSentinelEngine:
         anomalies.extend(detect_velocity_burst(payment, recent_history))
         anomalies.extend(detect_round_dollar_high_value(payment))
         anomalies.extend(detect_cross_border_high_value_fx(payment))
+        anomalies.extend(detect_duplicate_end_to_end_id(payment, recent_history))
 
         risk_score = (
             len(validation_errors) * 35

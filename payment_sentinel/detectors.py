@@ -127,3 +127,22 @@ def detect_cross_border_high_value_fx(
             )
         ]
     return []
+
+
+def detect_duplicate_end_to_end_id(
+    payment: PaymentInstruction,
+    recent_history: Sequence[PaymentInstruction],
+) -> List[AnomalyAlert]:
+    """Flag potential payment replay attacks sharing an already-seen EndToEndId."""
+    if not payment.end_to_end_id:
+        return []
+    if any(tx.end_to_end_id == payment.end_to_end_id for tx in recent_history):
+        return [
+            AnomalyAlert(
+                code="WIRE-REPLAY-001",
+                severity="critical",
+                score_delta=75,
+                message=f"Duplicate EndToEndId '{payment.end_to_end_id}' detected in recent payment window.",
+            )
+        ]
+    return []
